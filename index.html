@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BrewNotes — Dial in every cup.</title>
+<meta name="description" content="A barista's brew journal. Method recipes with timers, a bean library, and a dial-in log. Offline everything, no accounts, no ads.">
+<style>
+  :root{
+    --cream:#F3E7D7;
+    --cream-2:#EFDFC8;
+    --cream-3:#F8EFDF;
+    --paper:#FBF3E4;
+    --coffee:#4B2E1E;
+    --coffee-2:#3A2416;
+    --copper:#B87745;
+    --copper-2:#A26438;
+    --caramel:#C89B6B;
+    --caramel-2:#B78855;
+    --ink:#2C1A10;
+    --muted:#6B4A35;
+    --muted-2:#8A6A52;
+    --line:#E3CFB2;
+    --line-2:#D8BF9E;
+    --crema:#E9C89B;
+    --herb:#7E7A3A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--copper);text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;}
+  .mono{font-family:"SF Mono","Menlo","Consolas","DejaVu Sans Mono",monospace;}
+
+  /* worn-wood grain pattern */
+  .grain{
+    background-image:
+      repeating-linear-gradient(90deg, rgba(75,46,30,.03) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(0deg, rgba(75,46,30,.02) 0 1px, transparent 1px 4px);
+  }
+
+  /* ====== NAV ====== */
+  nav{
+    position:sticky;top:0;z-index:40;
+    background:linear-gradient(180deg,rgba(243,231,215,.94),rgba(243,231,215,.78));
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(75,46,30,.14);
+  }
+  .navbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;max-width:1180px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;color:var(--coffee);letter-spacing:.2px;font-family:Georgia,serif;}
+  .brand-logo{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 5px 14px rgba(75,46,30,.28);border:1px solid rgba(75,46,30,.2);}
+  .navlinks a{
+    margin-left:28px;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .navlinks a:hover{color:var(--copper);}
+  @media(max-width:720px){.navlinks a{margin-left:16px;font-size:12px;letter-spacing:1px;}}
+  @media(max-width:480px){.navlinks{display:none;}}
+
+  /* ====== HERO ====== */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 92% 8%, rgba(184,119,69,.22), transparent 55%),
+      radial-gradient(ellipse at 4% 92%, rgba(75,46,30,.14), transparent 55%),
+      linear-gradient(180deg,var(--cream) 0%,var(--cream-2) 100%);
+    padding:74px 0 100px;
+  }
+  /* steam wisps top-right */
+  .hero::before{
+    content:"";position:absolute;top:40px;right:80px;width:6px;height:100px;
+    background:linear-gradient(180deg,transparent,rgba(184,119,69,.28));
+    border-radius:6px;transform:rotate(-8deg);
+    box-shadow:
+      -22px 6px 0 -1px rgba(184,119,69,.22),
+      22px 12px 0 -1px rgba(184,119,69,.18);
+  }
+  /* faint coffee ring stain bottom-left */
+  .hero::after{
+    content:"";position:absolute;bottom:34px;left:-40px;width:180px;height:180px;
+    border:6px solid rgba(75,46,30,.09);border-radius:50%;
+    box-shadow:inset 0 0 0 14px transparent, 0 0 0 6px rgba(75,46,30,.05);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.05fr 1fr;gap:54px;align-items:center;position:relative;z-index:2;
+  }
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:52px;}}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:3px;color:var(--copper);text-transform:uppercase;
+    background:var(--paper);padding:7px 14px;border-radius:999px;font-weight:700;margin-bottom:22px;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+    border:1px solid rgba(184,119,69,.28);
+  }
+  .eyebrow::before{
+    content:"";width:8px;height:8px;border-radius:50%;background:var(--copper);
+  }
+  h1{
+    font-size:clamp(38px,6.6vw,64px);line-height:1.02;letter-spacing:-.9px;color:var(--coffee);
+    margin-bottom:22px;font-weight:700;font-family:Georgia,"Iowan Old Style",serif;
+  }
+  h1 strong{color:var(--copper);font-style:italic;font-weight:700;}
+  .lead{
+    max-width:520px;color:var(--muted);font-size:17px;margin-bottom:30px;
+  }
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px;}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 26px;border-radius:14px;font-weight:700;font-size:14px;
+    letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--paper);background:var(--coffee);
+    box-shadow:0 8px 20px rgba(75,46,30,.34);
+    transition:transform .12s,box-shadow .12s;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(75,46,30,.44);}
+  .cta.copper{background:var(--copper);}
+  .cta.ghost{
+    background:transparent;color:var(--coffee);
+    border:2px solid var(--muted);
+    box-shadow:none;
+  }
+  .cta.ghost:hover{background:rgba(107,74,53,.1);}
+  .cta .arrow{
+    width:20px;height:20px;border-radius:50%;background:rgba(251,243,228,.22);
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .stat{
+    background:var(--paper);border-radius:14px;padding:12px 18px;min-width:130px;
+    box-shadow:0 6px 16px rgba(75,46,30,.09);
+    border:1px solid var(--line);
+  }
+  .stat .k{font-size:10px;letter-spacing:2px;color:var(--muted-2);text-transform:uppercase;font-weight:700;font-family:"SF Mono","Menlo","Consolas",monospace;}
+  .stat .v{font-size:22px;font-weight:700;color:var(--coffee);margin-top:3px;font-family:Georgia,serif;}
+
+  /* ====== HERO ART: recipe card + floating chips ====== */
+  .stage{
+    position:relative;min-height:540px;display:flex;justify-content:center;align-items:center;
+  }
+  .warm-glow{
+    position:absolute;width:380px;height:380px;border-radius:50%;
+    background:radial-gradient(circle,rgba(184,119,69,.32),transparent 70%);
+    filter:blur(28px);z-index:0;
+  }
+  .card{
+    position:relative;z-index:2;
+    width:min(340px,90%);
+    background:var(--paper);
+    border-radius:22px;
+    padding:22px 22px 24px;
+    box-shadow:
+      0 30px 55px rgba(75,46,30,.28),
+      0 6px 14px rgba(75,46,30,.12);
+    transform:rotate(-1.5deg);
+    border:1px solid var(--line);
+  }
+  /* punched-hole top edge, like a recipe card */
+  .card::before{
+    content:"";position:absolute;top:-10px;left:0;right:0;height:20px;
+    background-image:radial-gradient(circle at 20px 10px, var(--cream) 5px, transparent 6px);
+    background-size:40px 20px;background-repeat:repeat-x;
+    pointer-events:none;
+  }
+  .card .c-head{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;margin-top:6px;
+  }
+  .c-head .method{
+    font-size:11px;letter-spacing:2.4px;color:var(--muted-2);font-weight:700;text-transform:uppercase;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .c-head .badge{
+    background:var(--copper);color:var(--paper);
+    padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1.6px;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .c-title{
+    font-size:26px;color:var(--coffee);font-weight:700;font-family:Georgia,serif;line-height:1.1;
+  }
+  .c-sub{
+    color:var(--muted);font-style:italic;font-size:13px;margin-bottom:16px;
+  }
+
+  /* stat row inside card: ratio + time */
+  .card-stats{
+    display:flex;gap:10px;margin-bottom:16px;
+  }
+  .card-stats .cs{
+    flex:1;background:var(--cream-3);border-radius:10px;padding:10px 12px;
+    border:1px solid var(--line);
+  }
+  .card-stats .cs .k{
+    font-size:9px;letter-spacing:2px;color:var(--muted-2);text-transform:uppercase;font-weight:700;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .card-stats .cs .v{font-size:17px;color:var(--coffee);font-weight:700;margin-top:2px;font-family:Georgia,serif;}
+
+  /* circular timer mock — nested rotated borders, no SVG */
+  .timer-wrap{
+    display:flex;justify-content:center;align-items:center;margin-bottom:14px;
+  }
+  .timer{
+    position:relative;width:150px;height:150px;border-radius:50%;
+    background:var(--cream-3);
+    border:2px solid var(--line);
+    box-shadow:inset 0 0 0 8px var(--paper), inset 0 0 20px rgba(75,46,30,.08);
+    display:flex;align-items:center;justify-content:center;
+  }
+  /* progress arc — using a rotated border trick with pseudo elements */
+  .timer::before{
+    content:"";position:absolute;inset:8px;border-radius:50%;
+    background:conic-gradient(from -90deg, var(--copper) 0deg, var(--copper) 234deg, transparent 234deg 360deg);
+    -webkit-mask:radial-gradient(circle, transparent 55%, #000 56%);
+            mask:radial-gradient(circle, transparent 55%, #000 56%);
+  }
+  .timer::after{
+    content:"";position:absolute;inset:8px;border-radius:50%;
+    border:1px dashed rgba(75,46,30,.16);
+  }
+  .timer-inner{
+    position:relative;z-index:2;text-align:center;
+  }
+  .timer-inner .t-time{font-size:26px;font-weight:700;color:var(--coffee);font-family:Georgia,serif;letter-spacing:.5px;}
+  .timer-inner .t-lbl{font-size:9px;letter-spacing:2px;color:var(--muted-2);text-transform:uppercase;font-family:"SF Mono","Menlo","Consolas",monospace;font-weight:700;margin-top:2px;}
+  /* tick marks around timer */
+  .tick{
+    position:absolute;width:2px;height:8px;background:var(--muted-2);top:2px;left:50%;
+    transform-origin:1px 73px;opacity:.5;
+  }
+
+  /* step list inside card */
+  .step-list{list-style:none;padding:0;}
+  .step-list li{
+    display:flex;gap:10px;align-items:center;
+    padding:8px 10px;background:var(--cream-3);border-radius:10px;margin-bottom:6px;
+    border-left:3px solid var(--copper);
+    font-size:13px;color:var(--muted);
+  }
+  .step-list li .n{
+    width:20px;height:20px;border-radius:50%;background:var(--coffee);color:var(--paper);
+    display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .step-list li.bark{border-left-color:var(--caramel);}
+  .step-list li.bark .n{background:var(--copper);}
+
+  /* Floating bean profile card */
+  .float-card{
+    position:absolute;background:var(--paper);border-radius:16px;padding:14px 16px;
+    box-shadow:0 15px 34px rgba(75,46,30,.22);
+    border:1px solid var(--line);z-index:3;
+  }
+  .float-card.bean{
+    left:-18px;bottom:44px;width:220px;transform:rotate(-4deg);
+  }
+  .float-card.bean .h{
+    font-size:10px;letter-spacing:2px;color:var(--muted-2);text-transform:uppercase;font-weight:700;font-family:"SF Mono","Menlo","Consolas",monospace;margin-bottom:2px;
+  }
+  .float-card.bean .n{font-size:16px;color:var(--coffee);font-weight:700;margin-bottom:2px;font-family:Georgia,serif;}
+  .float-card.bean .r{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px;}
+  .bean-row{
+    display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+    padding:4px 8px;background:var(--cream-3);border-radius:6px;margin-bottom:4px;
+    font-family:"SF Mono","Menlo","Consolas",monospace;font-weight:600;letter-spacing:.4px;
+  }
+  .bean-row span:last-child{color:var(--copper);font-weight:700;}
+
+  /* Floating tasting-notes chip cluster */
+  .float-card.notes{
+    right:-24px;top:36px;width:210px;transform:rotate(4deg);
+    background:var(--coffee);color:var(--paper);
+  }
+  .float-card.notes .lbl{
+    font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.72;font-weight:700;font-family:"SF Mono","Menlo","Consolas",monospace;margin-bottom:8px;
+  }
+  .chip-cluster{display:flex;flex-wrap:wrap;gap:5px;}
+  .chip{
+    background:rgba(251,243,228,.14);color:var(--paper);
+    padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.6px;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+    border:1px solid rgba(251,243,228,.14);
+  }
+  .chip.copper{background:var(--copper);border-color:transparent;}
+  .chip.caramel{background:var(--caramel);color:var(--coffee);border-color:transparent;}
+
+  @media(max-width:900px){
+    .float-card.bean{left:0;bottom:14px;}
+    .float-card.notes{right:0;top:8px;}
+  }
+  @media(max-width:480px){
+    .float-card.bean,.float-card.notes{display:none;}
+  }
+
+  /* ====== SECTION SHARED ====== */
+  section{padding:84px 0;position:relative;}
+  .kicker{
+    display:inline-block;font-size:10.5px;letter-spacing:3.4px;color:var(--copper);
+    background:var(--paper);padding:6px 14px;border-radius:999px;font-weight:800;
+    text-transform:uppercase;margin-bottom:16px;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+    border:1px solid rgba(184,119,69,.25);
+  }
+  h2{
+    font-size:clamp(28px,4.6vw,44px);line-height:1.12;letter-spacing:-.5px;color:var(--coffee);
+    margin-bottom:14px;font-weight:700;max-width:680px;font-family:Georgia,serif;
+  }
+  h2 em{font-style:italic;color:var(--copper);}
+  .section-lead{color:var(--muted);font-size:16px;max-width:620px;margin-bottom:44px;}
+
+  /* ====== FEATURES ====== */
+  .features{background:var(--cream-2);}
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  }
+  @media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.feat-grid{grid-template-columns:1fr;}}
+  .feat{
+    background:var(--paper);border-radius:18px;padding:26px 24px;
+    border:1px solid var(--line);
+    box-shadow:0 8px 18px rgba(75,46,30,.06);
+    position:relative;overflow:hidden;
+    transition:transform .18s, box-shadow .18s;
+  }
+  .feat:hover{transform:translateY(-4px);box-shadow:0 16px 28px rgba(75,46,30,.16);}
+  /* corner crema accent */
+  .feat::after{
+    content:"";position:absolute;right:-16px;top:-16px;width:48px;height:48px;
+    background:var(--crema);border-radius:0 0 0 50%;opacity:.55;
+  }
+  .feat .ficon{
+    width:52px;height:52px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;position:relative;z-index:1;
+  }
+  .feat.f1 .ficon{background:var(--cream-3);}
+  .feat.f2 .ficon{background:var(--crema);}
+  .feat.f3 .ficon{background:var(--cream-3);}
+  .feat.f4 .ficon{background:var(--crema);}
+  .feat.f5 .ficon{background:var(--cream-3);}
+  .feat.f6 .ficon{background:var(--crema);}
+
+  /* CSS-only icon shapes */
+  /* dripper (V60 cone) */
+  .ic-dripper{
+    width:0;height:0;position:relative;
+    border-left:15px solid transparent;
+    border-right:15px solid transparent;
+    border-top:24px solid var(--copper);
+  }
+  .ic-dripper::before{
+    content:"";position:absolute;left:-11px;top:-24px;width:22px;height:5px;
+    background:var(--coffee);border-radius:2px;
+  }
+  .ic-dripper::after{
+    content:"";position:absolute;left:-2px;top:0;width:4px;height:12px;
+    background:var(--copper);border-radius:2px;
+  }
+  /* bean */
+  .ic-bean{
+    width:28px;height:22px;background:var(--coffee);
+    border-radius:50%;transform:rotate(-24deg);position:relative;
+  }
+  .ic-bean::before{
+    content:"";position:absolute;left:50%;top:2px;bottom:2px;width:2px;
+    background:var(--paper);transform:translateX(-50%);border-radius:2px;
+    box-shadow:0 0 0 1px rgba(75,46,30,.4);
+  }
+  /* timer (clock) */
+  .ic-timer{
+    width:28px;height:28px;border:3px solid var(--coffee);border-radius:50%;
+    position:relative;
+  }
+  .ic-timer::before{
+    content:"";position:absolute;left:50%;top:50%;width:2px;height:9px;
+    background:var(--copper);transform:translate(-50%,-100%) rotate(30deg);
+    transform-origin:bottom center;border-radius:2px;
+  }
+  .ic-timer::after{
+    content:"";position:absolute;left:50%;top:-8px;transform:translateX(-50%);
+    width:8px;height:4px;background:var(--coffee);border-radius:2px 2px 0 0;
+  }
+  /* chip / tag */
+  .ic-chip{
+    width:26px;height:16px;background:var(--copper);border-radius:4px 12px 12px 4px;
+    position:relative;
+  }
+  .ic-chip::before{
+    content:"";position:absolute;left:4px;top:4px;width:6px;height:8px;
+    background:var(--paper);border-radius:2px;
+  }
+  .ic-chip::after{
+    content:"";position:absolute;right:8px;top:6px;width:4px;height:4px;
+    background:var(--paper);border-radius:50%;
+  }
+  /* cloud-off (offline) */
+  .ic-cloud{
+    width:32px;height:18px;background:var(--coffee);border-radius:16px 16px 6px 6px;
+    position:relative;
+  }
+  .ic-cloud::before{
+    content:"";position:absolute;left:2px;top:4px;width:28px;height:2px;
+    background:var(--paper);transform:rotate(28deg);border-radius:2px;
+  }
+  .ic-cloud::after{
+    content:"";position:absolute;left:-4px;top:-3px;width:10px;height:10px;
+    background:var(--coffee);border-radius:50%;
+    box-shadow:16px -6px 0 -1px var(--coffee);
+  }
+  /* key */
+  .ic-key{
+    width:28px;height:10px;background:var(--coffee);border-radius:6px;
+    position:relative;
+  }
+  .ic-key::before{
+    content:"";position:absolute;left:-6px;top:-4px;width:18px;height:18px;
+    border:3px solid var(--coffee);border-radius:50%;background:transparent;
+  }
+  .ic-key::after{
+    content:"";position:absolute;right:2px;bottom:-6px;width:2px;height:8px;
+    background:var(--coffee);
+    box-shadow:6px 0 0 0 var(--coffee);
+  }
+
+  .feat h3{
+    font-size:19px;color:var(--coffee);margin-bottom:6px;font-weight:700;font-family:Georgia,serif;
+  }
+  .feat p{font-size:14px;color:var(--muted);}
+
+  /* ====== METHODS ====== */
+  .methods{
+    background:linear-gradient(180deg,var(--cream) 0%,var(--paper) 100%);
+    overflow:hidden;
+    position:relative;
+  }
+  .methods::before{
+    content:"";position:absolute;right:-60px;top:20%;width:220px;height:220px;
+    border-radius:50%;background:radial-gradient(circle,rgba(200,155,107,.24),transparent 70%);
+    filter:blur(22px);
+  }
+  .m-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+  }
+  @media(max-width:960px){.m-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.m-grid{grid-template-columns:1fr;}}
+  .m-card{
+    background:var(--paper);border-radius:18px;padding:22px 20px 24px;
+    position:relative;overflow:hidden;
+    box-shadow:0 8px 20px rgba(75,46,30,.09);
+    border:1px solid var(--line);
+    min-height:260px;
+    display:flex;flex-direction:column;
+  }
+  .m-card .art{
+    height:88px;margin-bottom:16px;position:relative;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+
+  /* V60 silhouette */
+  .sil-v60{
+    width:0;height:0;
+    border-left:34px solid transparent;
+    border-right:34px solid transparent;
+    border-top:54px solid var(--coffee);
+    position:relative;
+  }
+  .sil-v60::before{
+    content:"";position:absolute;left:-30px;top:-58px;width:60px;height:5px;
+    background:var(--copper);border-radius:2px;
+  }
+  .sil-v60::after{
+    content:"";position:absolute;left:-3px;top:-54px;width:6px;height:14px;
+    background:var(--coffee);border-radius:2px;
+  }
+
+  /* Aeropress: cylinder with plunger */
+  .sil-aero{
+    width:32px;height:64px;background:var(--coffee);border-radius:6px;
+    position:relative;
+  }
+  .sil-aero::before{
+    content:"";position:absolute;left:6px;top:-14px;width:20px;height:14px;
+    background:var(--copper);border-radius:3px;
+  }
+  .sil-aero::after{
+    content:"";position:absolute;left:11px;top:-22px;width:10px;height:8px;
+    background:var(--coffee);border-radius:3px 3px 0 0;
+  }
+
+  /* Chemex: hourglass */
+  .sil-chemex{
+    width:44px;height:70px;position:relative;
+  }
+  .sil-chemex::before{
+    content:"";position:absolute;left:0;top:0;width:44px;height:32px;
+    background:var(--coffee);
+    clip-path:polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  }
+  .sil-chemex::after{
+    content:"";position:absolute;left:0;bottom:0;width:44px;height:32px;
+    background:var(--coffee);
+    clip-path:polygon(0 0, 100% 0, 80% 100%, 20% 100%);
+  }
+  .chemex-neck{
+    position:absolute;left:50%;top:28px;width:10px;height:16px;background:var(--copper);
+    transform:translateX(-50%);border-radius:2px;z-index:2;
+  }
+
+  /* French press: tall glass with plunger rod */
+  .sil-french{
+    width:36px;height:64px;background:var(--coffee);border-radius:4px;
+    position:relative;
+  }
+  .sil-french::before{
+    content:"";position:absolute;left:15px;top:-24px;width:6px;height:26px;
+    background:var(--coffee);border-radius:2px;
+  }
+  .sil-french::after{
+    content:"";position:absolute;left:6px;top:-30px;width:24px;height:8px;
+    background:var(--copper);border-radius:4px;
+  }
+  .french-band{
+    position:absolute;left:-4px;top:22px;width:44px;height:8px;background:var(--copper);
+    border-radius:2px;z-index:2;
+  }
+
+  .m-card .name{
+    font-size:20px;color:var(--coffee);font-weight:700;font-family:Georgia,serif;margin-bottom:4px;
+  }
+  .m-card .ratio{
+    font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--copper);
+    font-family:"SF Mono","Menlo","Consolas",monospace;margin-bottom:2px;
+  }
+  .m-card .time{
+    font-size:12px;color:var(--muted-2);font-family:"SF Mono","Menlo","Consolas",monospace;margin-bottom:10px;
+  }
+  .m-card p{
+    font-size:13.5px;color:var(--muted);font-style:italic;
+  }
+
+  /* ====== TIMELINE ====== */
+  .journal-sec{
+    background:var(--paper);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .journal-sec::before{
+    content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(75,46,30,.03) 0 2px, transparent 2px 8px);
+  }
+  .journal-inner{position:relative;z-index:1;}
+  .timeline{
+    position:relative;margin-top:36px;
+    padding-left:44px;
+  }
+  .timeline::before{
+    content:"";position:absolute;left:14px;top:8px;bottom:8px;width:3px;
+    background:linear-gradient(180deg,var(--copper) 0%,var(--coffee) 60%,var(--caramel) 100%);
+    border-radius:3px;
+  }
+  .tl-item{
+    position:relative;padding:14px 20px;background:var(--cream-3);border-radius:14px;
+    margin-bottom:14px;
+    box-shadow:0 4px 12px rgba(75,46,30,.06);
+    display:flex;gap:14px;align-items:flex-start;
+    border:1px solid var(--line);
+  }
+  .tl-item::before{
+    content:"";position:absolute;left:-33px;top:22px;
+    width:14px;height:14px;border-radius:50%;background:var(--paper);
+    border:3px solid var(--copper);
+  }
+  .tl-item.coffee::before{border-color:var(--coffee);}
+  .tl-item.caramel::before{border-color:var(--caramel);}
+  .tl-item .tl-time{
+    font-size:11px;letter-spacing:2px;color:var(--muted-2);text-transform:uppercase;font-weight:700;
+    min-width:78px;padding-top:2px;font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .tl-item .tl-body h5{
+    font-size:15.5px;color:var(--coffee);margin-bottom:4px;font-weight:700;font-family:Georgia,serif;
+  }
+  .tl-item .tl-body p{font-size:13.5px;color:var(--muted);}
+  .tl-item .tl-body em{font-style:italic;color:var(--copper);}
+  @media(max-width:520px){
+    .tl-item{flex-direction:column;gap:4px;}
+    .tl-item .tl-time{min-width:auto;}
+  }
+
+  /* ====== ABOUT ====== */
+  .about{
+    background:linear-gradient(180deg,var(--cream-2) 0%,var(--caramel) 130%);
+    position:relative;overflow:hidden;
+  }
+  .about-inner{
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+  }
+  @media(max-width:900px){.about-inner{grid-template-columns:1fr;gap:44px;}}
+  .about p{color:var(--muted);font-size:16px;margin-bottom:14px;max-width:520px;}
+  .values{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px;
+  }
+  .value{
+    background:var(--paper);border-radius:14px;padding:14px 16px;
+    border:1px solid var(--line);
+  }
+  .value .v-t{font-size:14px;color:var(--coffee);font-weight:700;margin-bottom:2px;font-family:Georgia,serif;}
+  .value .v-s{font-size:12px;color:var(--muted-2);}
+
+  /* stacked recipe cards on the right */
+  .stack{
+    position:relative;min-height:400px;display:flex;justify-content:center;align-items:center;
+  }
+  .mini-card{
+    position:absolute;width:230px;height:150px;border-radius:14px;
+    background:var(--paper);
+    box-shadow:0 20px 34px rgba(75,46,30,.24);
+    padding:16px 18px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    border:1px solid var(--line);
+  }
+  .mini-card .m-top{
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .mini-card .m-top .m-method{
+    font-size:9px;letter-spacing:2px;color:var(--muted-2);text-transform:uppercase;font-weight:700;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .mini-card .m-top .m-badge{
+    width:10px;height:10px;border-radius:50%;background:var(--copper);
+  }
+  .mini-card .m-name{
+    font-size:18px;color:var(--coffee);font-weight:700;font-family:Georgia,serif;line-height:1.15;
+  }
+  .mini-card .m-meta{
+    display:flex;gap:8px;font-size:10.5px;color:var(--muted);
+    font-family:"SF Mono","Menlo","Consolas",monospace;letter-spacing:.4px;
+  }
+  .mini-card .m-meta span{
+    background:var(--cream-3);padding:3px 8px;border-radius:6px;
+  }
+
+  .mini-card.a{transform:rotate(-8deg) translate(-70px,-40px);}
+  .mini-card.b{transform:rotate(2deg) translate(0,10px);z-index:2;}
+  .mini-card.c{transform:rotate(9deg) translate(70px,60px);}
+  .mini-card.b .m-top .m-badge{background:var(--caramel);}
+  .mini-card.c .m-top .m-badge{background:var(--coffee);}
+
+  @media(max-width:520px){
+    .mini-card.a{transform:rotate(-8deg) translate(-30px,-20px);}
+    .mini-card.c{transform:rotate(9deg) translate(30px,30px);}
+    .mini-card{width:180px;height:130px;padding:12px 14px;}
+    .mini-card .m-name{font-size:16px;}
+  }
+
+  /* ====== FOOTER ====== */
+  footer{
+    background:var(--coffee);color:var(--paper);padding:56px 0 30px;position:relative;overflow:hidden;
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(90deg, var(--paper) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(0deg, var(--paper) 0 1px, transparent 1px 6px);
+  }
+  footer::after{
+    content:"";position:absolute;right:-40px;top:20px;width:220px;height:220px;
+    border:8px solid rgba(200,155,107,.16);border-radius:50%;
+  }
+  .foot-grid{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px;position:relative;z-index:1;
+    margin-bottom:36px;
+  }
+  @media(max-width:720px){.foot-grid{grid-template-columns:1fr;gap:26px;}}
+  .foot-brand{
+    display:flex;align-items:center;gap:12px;margin-bottom:14px;
+  }
+  .foot-brand .brand-logo{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid rgba(251,243,228,.25);}
+  .foot-brand .b-name{font-size:20px;font-weight:700;letter-spacing:.4px;font-family:Georgia,serif;color:var(--paper);}
+  .foot-copy p{color:rgba(251,243,228,.78);font-size:14px;max-width:340px;line-height:1.55;}
+  .foot-col h6{
+    font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--crema);margin-bottom:14px;font-weight:700;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+  .foot-col ul{list-style:none;}
+  .foot-col li{margin-bottom:8px;color:rgba(251,243,228,.78);font-size:14px;}
+  .foot-bar{
+    position:relative;z-index:1;
+    padding-top:22px;border-top:1px solid rgba(251,243,228,.14);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-size:12px;color:rgba(251,243,228,.66);letter-spacing:.5px;
+    font-family:"SF Mono","Menlo","Consolas",monospace;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ============== NAV ============== -->
+<nav>
+  <div class="navbar">
+    <div class="brand">
+      <img src="logo.png" alt="" class="brand-logo">
+      <span>BrewNotes</span>
+    </div>
+    <div class="navlinks">
+      <a href="#brew">Brew</a>
+      <a href="#beans">Beans</a>
+      <a href="#log">Log</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Barista's brew journal</span>
+        <h1><strong>Dial in</strong> every cup.</h1>
+        <p class="lead">
+          BrewNotes is a quiet workbench for the pour-over hour. Follow method recipes
+          with a proper timer, keep a library of the beans you love, and log every
+          dial-in so tomorrow's cup is just a little better than today's.
+        </p>
+        <div class="cta-row">
+          <a class="cta copper" href="#brew">Explore the methods <span class="arrow">&rarr;</span></a>
+          <a class="cta ghost" href="#about">Our brew ethos</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="k">Methods</div><div class="v">5</div></div>
+          <div class="stat"><div class="k">Beans documented</div><div class="v">15+</div></div>
+          <div class="stat"><div class="k">Brew logs</div><div class="v">Unlimited</div></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="warm-glow"></div>
+
+        <!-- floating bean profile -->
+        <div class="float-card bean">
+          <div class="h">Bean profile</div>
+          <div class="n">Kochere Yirgacheffe</div>
+          <div class="r">Washed &middot; light roast</div>
+          <div class="bean-row"><span>Origin</span><span>Ethiopia</span></div>
+          <div class="bean-row"><span>Process</span><span>Washed</span></div>
+          <div class="bean-row"><span>Roast date</span><span>12d ago</span></div>
+        </div>
+
+        <!-- floating tasting-notes chips -->
+        <div class="float-card notes">
+          <div class="lbl">Tasting notes</div>
+          <div class="chip-cluster">
+            <span class="chip copper">jasmine</span>
+            <span class="chip">bergamot</span>
+            <span class="chip caramel">honey</span>
+            <span class="chip">peach</span>
+            <span class="chip copper">clean</span>
+            <span class="chip">tea-like</span>
+          </div>
+        </div>
+
+        <!-- main recipe card -->
+        <div class="card">
+          <div class="c-head">
+            <span class="method">V60 &middot; 01 dripper</span>
+            <span class="badge">Live</span>
+          </div>
+          <div class="c-title">Morning V60</div>
+          <div class="c-sub">18g coffee &middot; medium-fine grind</div>
+
+          <div class="card-stats">
+            <div class="cs"><div class="k">Ratio</div><div class="v">1:16</div></div>
+            <div class="cs"><div class="k">Water</div><div class="v">288g</div></div>
+            <div class="cs"><div class="k">Total</div><div class="v">3:00</div></div>
+          </div>
+
+          <div class="timer-wrap">
+            <div class="timer">
+              <div class="timer-inner">
+                <div class="t-time">1:57</div>
+                <div class="t-lbl">Pour 3 of 4</div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="step-list">
+            <li><span class="n">1</span><div>Bloom 40g &middot; 0:00 &rarr; 0:45</div></li>
+            <li class="bark"><span class="n">2</span><div>Pour to 160g &middot; 0:45 &rarr; 1:15</div></li>
+            <li><span class="n">3</span><div>Pour to 288g &middot; 1:15 &rarr; 2:00</div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============== FEATURES ============== -->
+<section class="features" id="features">
+  <div class="wrap">
+    <span class="kicker">The workbench</span>
+    <h2>Everything a home barista needs, and nothing they don't.</h2>
+    <p class="section-lead">
+      BrewNotes is deliberately small. Three modules, six carefully-drawn helpers,
+      and enough quiet space to actually pay attention to the water.
+    </p>
+
+    <div class="feat-grid">
+      <div class="feat f1">
+        <div class="ficon"><div class="ic-dripper"></div></div>
+        <h3>Method recipes with timers</h3>
+        <p>Step-by-step brews for V60, Aeropress, Chemex, French press, and Moka pot &mdash; each with a proper pour-timer.</p>
+      </div>
+      <div class="feat f2">
+        <div class="ficon"><div class="ic-bean"></div></div>
+        <h3>Bean library</h3>
+        <p>Fifteen curated bean profiles: origin, process, roast level, and the notes to look for at the first sip.</p>
+      </div>
+      <div class="feat f3">
+        <div class="ficon"><div class="ic-timer"></div></div>
+        <h3>Dial-in log</h3>
+        <p>Track every brew &mdash; grind, ratio, time, verdict. Tomorrow's cup starts as a diff against today's.</p>
+      </div>
+      <div class="feat f4">
+        <div class="ficon"><div class="ic-chip"></div></div>
+        <h3>Tasting-notes tags</h3>
+        <p>A monospaced vocabulary of chips &mdash; jasmine, cocoa, stone fruit &mdash; so you stop guessing and start naming.</p>
+      </div>
+      <div class="feat f5">
+        <div class="ficon"><div class="ic-cloud"></div></div>
+        <h3>Offline everything</h3>
+        <p>The whole workbench lives on your phone. No signal at the cabin? The recipes are already there.</p>
+      </div>
+      <div class="feat f6">
+        <div class="ficon"><div class="ic-key"></div></div>
+        <h3>No accounts</h3>
+        <p>Nothing to sign into. Nothing to sync. Your logs are yours, kept quietly on the device that made them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== METHODS ============== -->
+<section class="methods" id="brew">
+  <div class="wrap">
+    <span class="kicker">Brew &middot; the methods</span>
+    <h2>Five ways to pour, <em>one honest recipe</em> for each.</h2>
+    <p class="section-lead">
+      Every method ships with a starting recipe you can trust &mdash; the ratio a good
+      barista would reach for on a Tuesday morning. Then log your tweaks and dial in
+      from there.
+    </p>
+
+    <div class="m-grid">
+      <div class="m-card">
+        <div class="art"><div class="sil-v60"></div></div>
+        <div class="ratio">Ratio 1:16</div>
+        <div class="name">V60</div>
+        <div class="time">Total 3:00 &middot; 4 pours</div>
+        <p>Clarity, sparkle, and a cup that tastes like the bean bag reads.</p>
+      </div>
+      <div class="m-card">
+        <div class="art"><div class="sil-aero"></div></div>
+        <div class="ratio">Ratio 1:14</div>
+        <div class="name">Aeropress</div>
+        <div class="time">Total 1:30 &middot; steep + press</div>
+        <p>Fast, forgiving, deeply satisfying &mdash; a cup for restless mornings.</p>
+      </div>
+      <div class="m-card">
+        <div class="art"><div class="sil-chemex"><div class="chemex-neck"></div></div></div>
+        <div class="ratio">Ratio 1:17</div>
+        <div class="name">Chemex</div>
+        <div class="time">Total 4:30 &middot; slow pour</div>
+        <p>Thick paper, clean finish, and the calmest brew in the kitchen.</p>
+      </div>
+      <div class="m-card">
+        <div class="art"><div class="sil-french"><div class="french-band"></div></div></div>
+        <div class="ratio">Ratio 1:15</div>
+        <div class="name">French Press</div>
+        <div class="time">Total 4:00 &middot; steep + plunge</div>
+        <p>Heavy body, oily surface, and no filter between you and the bean.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== TIMELINE / LOG ============== -->
+<section class="journal-sec grain" id="log">
+  <div class="wrap journal-inner">
+    <span class="kicker">Log &middot; a quiet Sunday brew</span>
+    <h2>A morning at the counter, <em>from the brew log</em>.</h2>
+    <p class="section-lead">
+      This is what a Sunday looks like in BrewNotes &mdash; a grinder warming up, a scale on
+      the counter, and the small, careful notes that turn a routine into a ritual.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">07:12</div>
+        <div class="tl-body">
+          <h5>Kettle on &middot; 96C target</h5>
+          <p>Rinsed the dripper and the paper. The kitchen smells faintly of yesterday's Ethiopian.</p>
+        </div>
+      </div>
+      <div class="tl-item coffee">
+        <div class="tl-time">07:18</div>
+        <div class="tl-body">
+          <h5>Grind &middot; 18g, medium-fine</h5>
+          <p>Two clicks finer than Friday. The grounds look a shade more even under the counter light.</p>
+        </div>
+      </div>
+      <div class="tl-item caramel">
+        <div class="tl-time">07:22</div>
+        <div class="tl-body">
+          <h5>Bloom &middot; 40g at 0:00</h5>
+          <p>Slow swirl, watch the crown rise. Steady bloom this morning &mdash; the beans are still fresh.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">07:25</div>
+        <div class="tl-body">
+          <h5>Main pours &middot; log entry</h5>
+          <p><em>"Three pours, slow spiral. Drawdown at 2:48 &mdash; that's fast, next time go one click finer."</em></p>
+        </div>
+      </div>
+      <div class="tl-item coffee">
+        <div class="tl-time">07:31</div>
+        <div class="tl-body">
+          <h5>Verdict &middot; saved to log</h5>
+          <p>Notes: jasmine, honey, a whisper of peach. Slightly thin. Grind finer next Sunday. First sip, quiet nod.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ABOUT ============== -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-inner">
+      <div>
+        <span class="kicker">Our brew ethos</span>
+        <h2>A quiet workbench, one honest recipe at a time.</h2>
+        <p>
+          BrewNotes began as a scale, a stopwatch, and a paper notebook wedged behind the
+          grinder. We wanted a small tool that respects the ritual &mdash; a place to write
+          down what worked, what didn't, and which bean deserves the last of the good water.
+        </p>
+        <p>
+          So we built one. It works offline. It never asks for an account. It doesn't sell
+          anything and it never will. Come back a year of Sundays from now and every brew
+          will still be right where you left it &mdash; on the shelf next to the grinder.
+        </p>
+
+        <div class="values">
+          <div class="value">
+            <div class="v-t">Offline-first</div>
+            <div class="v-s">Every recipe and log works without a signal.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No ads, ever</div>
+            <div class="v-s">Not now, not later, not for a &ldquo;free tier&rdquo;.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No accounts</div>
+            <div class="v-s">Nothing to sign up for, nothing to leak.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">Made for tinkerers</div>
+            <div class="v-s">Every setting matters, no defaults hidden.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="mini-card a">
+          <div class="m-top">
+            <div class="m-method">V60 &middot; 01</div>
+            <div class="m-badge"></div>
+          </div>
+          <div class="m-name">Morning V60</div>
+          <div class="m-meta">
+            <span>1:16</span><span>3:00</span><span>18g</span>
+          </div>
+        </div>
+        <div class="mini-card b">
+          <div class="m-top">
+            <div class="m-method">Aeropress &middot; inverted</div>
+            <div class="m-badge"></div>
+          </div>
+          <div class="m-name">Late-shift press</div>
+          <div class="m-meta">
+            <span>1:14</span><span>1:30</span><span>14g</span>
+          </div>
+        </div>
+        <div class="mini-card c">
+          <div class="m-top">
+            <div class="m-method">Chemex &middot; 6-cup</div>
+            <div class="m-badge"></div>
+          </div>
+          <div class="m-name">Sunday Chemex</div>
+          <div class="m-meta">
+            <span>1:17</span><span>4:30</span><span>34g</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-copy">
+        <div class="foot-brand">
+          <img src="logo.png" alt="" class="brand-logo">
+          <div class="b-name">BrewNotes</div>
+        </div>
+        <p>A barista's brew journal. Made carefully for the people who weigh the water and mean it.</p>
+      </div>
+      <div class="foot-col">
+        <h6>The app</h6>
+        <ul>
+          <li>Method recipes</li>
+          <li>Bean library</li>
+          <li>Dial-in log</li>
+          <li>Tasting-notes tags</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h6>Values</h6>
+        <ul>
+          <li>Offline-first</li>
+          <li>No accounts</li>
+          <li>No ads</li>
+          <li>No tracking</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <div>&copy; BrewNotes. Kept quietly on the counter.</div>
+      <div>Weigh the water &middot; log the pour</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
